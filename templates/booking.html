@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Search Buses — RouteRush{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+    <!-- Parallax Banner -->
+    <div class="banner-parallax">
+        <div class="banner-bg"></div>
+        <img src="{{ url_for('static', filename='images/blue_bus_nobg.png') }}" class="banner-bus" alt="Premium Blue Bus">
+        <div class="banner-content">
+            <h1>Search Your Journey</h1>
+            <p>Travel in style with our premium luxury fleet</p>
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-box glass-card">
+        <h2 style="margin-bottom:1.5rem; font-size:1.5rem;">🔍 Search Buses</h2>
+        <div class="search-grid" id="searchGrid">
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="fromCity">From</label>
+                <select id="fromCity" class="form-control" required>
+                    <option value="">Select departure city</option>
+                    {% for city in cities %}
+                    <option value="{{ city }}">{{ city }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="toCity">To</label>
+                <select id="toCity" class="form-control" required>
+                    <option value="">Select destination city</option>
+                    {% for city in cities %}
+                    <option value="{{ city }}">{{ city }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="travelDate">Date</label>
+                <input type="date" id="travelDate" class="form-control" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="busType">Bus Type</label>
+                <select id="busType" class="form-control">
+                    <option value="all">All Types</option>
+                    <option value="AC Sleeper">AC Sleeper</option>
+                    <option value="AC Seater">AC Seater</option>
+                    <option value="Volvo Multi-Axle">Volvo Multi-Axle</option>
+                    <option value="Non-AC Seater">Non-AC Seater</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" id="searchBtn" onclick="searchBuses()" style="align-self:end; height:50px;">
+                Search 🔍
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="results-area" id="resultsArea" style="display:none;">
+        <div class="results-header">
+            <span class="results-count" id="resultsCount">0 buses found</span>
+            <div class="filter-pills">
+                <button class="filter-pill active" onclick="filterBy('all', this)">All</button>
+                <button class="filter-pill" onclick="filterBy('price_low', this)">Price: Low→High</button>
+                <button class="filter-pill" onclick="filterBy('price_high', this)">Price: High→Low</button>
+                <button class="filter-pill" onclick="filterBy('rating', this)">Top Rated</button>
+                <button class="filter-pill" onclick="filterBy('departure', this)">Early Departure</button>
+            </div>
+        </div>
+        <div id="busList"></div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+        <p style="color:var(--clr-text-muted);">Searching the best buses for you…</p>
+    </div>
+
+    <!-- No Results -->
+    <div class="no-results" id="noResults">
+        <div class="nr-icon">🚌</div>
+        <h3>No Buses Found</h3>
+        <p style="margin-top:0.5rem; color:var(--clr-text-dim);">Try different cities or dates for more options.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const bus = document.querySelector('.banner-bus');
+    if (bus) bus.style.transform = `translateX(${scrolled * 0.2}px) translateY(${scrolled * 0.15}px)`;
+});
+
+/* ── AJAX / JSON Bus Search ─────────────────────────────────────────
+   JUSTIFICATION:
+   - AJAX allows us to fetch search results without reloading the
+     entire page, providing a snappy, app-like experience.
+   - JSON is the data format returned by the server API — it's light,
+     human-readable, and natively supported by JavaScript.
+   ──────────────────────────────────────────────────────────────────── */
+
+let allBuses = [];
+
+// Set min date to today
+document.getElementById('travelDate').min = new Date().toISOString().split('T')[0];
+document.getElementById('travelDate').value = new Date().toISOString().split('T')[0];
+
+function searchBuses() {
+    const from = document.getElementById('fromCity').value;
+    const to   = document.getElementById('toCity').value;
+    const date = document.getElementById('travelDate').value;
+    const type = document.getElementById('busType').value;
+
+    if (!from || !to || !date) {
+        alert('Please fill in all search fields.');
+        return;
+    }
+
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('resultsArea').style.display = 'none';
+    document.getElementById('noResults').style.display = 'none';
+
+    // AJAX call using Fetch API → returns JSON
+    fetch('/api/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to, date, bus_type: type })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        allBuses = data.buses;
+
+        if (data.count === 0) {
+            document.getElementById('noResults').style.display = 'block';
+            return;
+        }
+
+        renderBuses(allBuses);
+        document.getElementById('resultsArea').style.display = 'block';
+        document.getElementById('resultsCount').textContent = data.count + ' buses found';
+    })
+    .catch(err => {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        console.error('Search error:', err);
+        alert('Something went wrong. Please try again.');
+    });
+}
+
+function renderBuses(buses) {
+    const container = document.getElementById('busList');
+    const date = document.getElementById('travelDate').value;
+    container.innerHTML = buses.map(bus => {
+        const stars = '★'.repeat(Math.round(bus.rating)) + '☆'.repeat(5 - Math.round(bus.rating));
+        const amenities = bus.amenities.slice(0, 4).map(a => `<span class="amenity-tag">${a.trim()}</span>`).join('');
+        const seatsClass = bus.available_seats <= 5 ? 'low' : '';
+        return `
+        <div class="bus-card glass-card" style="animation: fadeInUp 0.4s ease backwards;">
+            <div class="bus-card-left">
+                <div class="bus-card-header">
+                    <h3>${bus.bus_name}</h3>
+                    <span class="bus-type-badge">${bus.bus_type}</span>
+                </div>
+                <div class="bus-card-route">
+                    <div>
+                        <div class="bus-time">${bus.departure_time}</div>
+                        <div class="bus-city">${bus.from_city}</div>
+                    </div>
+                    <div class="route-line">
+                        <div class="line"></div>
+                        <span class="duration">${bus.duration}</span>
+                        <div class="line"></div>
+                    </div>
+                    <div>
+                        <div class="bus-time">${bus.arrival_time}</div>
+                        <div class="bus-city">${bus.to_city}</div>
+                    </div>
+                </div>
+                <div class="bus-card-meta">
+                    <span class="meta-item"><span class="rating-stars">${stars}</span> ${bus.rating}</span>
+                    <span class="meta-item">${bus.operator}</span>
+                    <span class="meta-item">${amenities}</span>
+                </div>
+            </div>
+            <div class="bus-card-right">
+                <div class="bus-price">₹${bus.price} <span>/seat</span></div>
+                <div class="seats-left ${seatsClass}">${bus.available_seats} seats left</div>
+                <a href="/seats/${bus.id}?date=${date}" class="btn btn-primary btn-sm">Select Seats</a>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function filterBy(type, btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+
+    let sorted = [...allBuses];
+    switch(type) {
+        case 'price_low':  sorted.sort((a,b) => a.price - b.price); break;
+        case 'price_high': sorted.sort((a,b) => b.price - a.price); break;
+        case 'rating':     sorted.sort((a,b) => b.rating - a.rating); break;
+        case 'departure':  sorted.sort((a,b) => a.departure_time.localeCompare(b.departure_time)); break;
+    }
+    renderBuses(sorted);
+}
+</script>
+{% endblock %}

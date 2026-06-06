@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% block title %}RouteRush — India's Premium Bus Booking Platform{% endblock %}
+
+{% block content %}
+<!-- ═══════════════════════════════════════════════════════════════════
+     HERO SECTION — Premium Animated Bus Scene
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="hero" id="hero">
+    <!-- Animated Sky Background -->
+    <div class="hero-bg">
+        <div class="stars"></div>
+        <div class="gradient-orb"></div>
+        <div class="gradient-orb"></div>
+        <div class="gradient-orb"></div>
+    </div>
+
+    <!-- Animated City Skyline -->
+    <div class="city-skyline">
+        <div class="building b1"></div>
+        <div class="building b2"></div>
+        <div class="building b3"></div>
+        <div class="building b4"></div>
+        <div class="building b5"></div>
+        <div class="building b6"></div>
+        <div class="building b7"></div>
+        <div class="building b8"></div>
+        <div class="building b9"></div>
+        <div class="building b10"></div>
+        <div class="building b11"></div>
+        <div class="building b12"></div>
+    </div>
+
+    <!-- Road -->
+    <div class="road-container">
+        <div class="road"></div>
+    </div>
+
+    <!-- Speed Lines -->
+    <div class="speed-lines" id="speedLines">
+        <div class="speed-line"></div>
+        <div class="speed-line"></div>
+        <div class="speed-line"></div>
+        <div class="speed-line"></div>
+        <div class="speed-line"></div>
+    </div>
+
+    <!-- ── New Premium CSS Bus ──────────────────────────────────────── -->
+    <div class="premium-bus" id="premiumBus">
+        <!-- Bus Body -->
+        <div class="pbus-body">
+            <!-- Top Chrome Trim -->
+            <div class="pbus-roof-trim"></div>
+
+            <!-- Destination Display -->
+            <div class="pbus-dest-display">ROUTERUSH EXPRESS</div>
+
+            <!-- Window Row -->
+            <div class="pbus-windows">
+                <div class="pbus-win"></div>
+                <div class="pbus-win"></div>
+                <div class="pbus-win"></div>
+                <div class="pbus-win"></div>
+                <div class="pbus-win"></div>
+                <div class="pbus-win"></div>
+            </div>
+
+            <!-- Brand Stripe -->
+            <div class="pbus-brand-stripe">
+                <span class="pbus-brand-text">RouteRush</span>
+            </div>
+
+            <!-- Lower Panel -->
+            <div class="pbus-lower-panel"></div>
+
+            <!-- Front Windshield -->
+            <div class="pbus-windshield">
+                <div class="pbus-wiper"></div>
+            </div>
+
+            <!-- Front Face -->
+            <div class="pbus-front-face">
+                <div class="pbus-grille"></div>
+                <div class="pbus-headlight-top"></div>
+                <div class="pbus-headlight-bot"></div>
+                <div class="pbus-fog-light"></div>
+            </div>
+
+            <!-- Door -->
+            <div class="pbus-door">
+                <div class="pbus-door-glass"></div>
+                <div class="pbus-door-handle"></div>
+            </div>
+
+            <!-- Rear -->
+            <div class="pbus-rear">
+                <div class="pbus-tail-light"></div>
+                <div class="pbus-tail-light"></div>
+            </div>
+
+            <!-- Side Mirror -->
+            <div class="pbus-mirror"></div>
+
+            <!-- Accent Lines -->
+            <div class="pbus-accent-line"></div>
+            <div class="pbus-accent-line-2"></div>
+        </div>
+
+        <!-- Wheels -->
+        <div class="pbus-wheels">
+            <div class="pbus-wheel">
+                <div class="pbus-hub"></div>
+                <div class="pbus-spoke"></div>
+                <div class="pbus-spoke s2"></div>
+                <div class="pbus-spoke s3"></div>
+            </div>
+            <div class="pbus-wheel">
+                <div class="pbus-hub"></div>
+                <div class="pbus-spoke"></div>
+                <div class="pbus-spoke s2"></div>
+                <div class="pbus-spoke s3"></div>
+            </div>
+        </div>
+
+        <!-- Shadow -->
+        <div class="pbus-shadow"></div>
+
+        <!-- Headlight Beam -->
+        <div class="pbus-beam"></div>
+
+        <!-- Exhaust -->
+        <div class="pbus-exhaust">
+            <div class="pbus-smoke"></div>
+            <div class="pbus-smoke"></div>
+            <div class="pbus-smoke"></div>
+        </div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="hero-content">
+        <div class="hero-badge">🚀 India's #1 Bus Booking Platform</div>
+        <h1 class="hero-title">
+            Travel Smarter<br>with <span>RouteRush</span>
+        </h1>
+        <p class="hero-subtitle">
+            Book premium bus tickets across 10,000+ routes. Experience comfort, safety, and the thrill of the open road.
+        </p>
+        <div class="hero-actions">
+            {% if session.get('user_id') %}
+            <a href="{{ url_for('booking') }}" class="btn btn-primary btn-lg">🎫 Book Now</a>
+            {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">🎫 Get Started Free</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">Sign In →</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     FEATURES SECTION (Parallax)
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="parallax-section features-section" id="features" data-parallax="0.3">
+    <div class="section-header">
+        <span class="section-tag">Why RouteRush?</span>
+        <h2 class="section-title">The Smartest Way to Travel by Bus</h2>
+        <p class="section-subtitle">We're redefining bus travel with technology, comfort, and unbeatable value.</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card glass-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Instant Booking</h3>
+            <p>Book your bus tickets in under 60 seconds with our streamlined booking engine. No hassle, no waiting.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon">💺</div>
+            <h3>Choose Your Seat</h3>
+            <p>Interactive seat maps let you pick the perfect spot — window, aisle, or sleeper — before you pay.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure Payments</h3>
+            <p>Pay with cards, UPI, or net banking. Every transaction is protected with bank-grade encryption.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon">📱</div>
+            <h3>E-Ticket on Phone</h3>
+            <p>Download your ticket instantly. No printouts needed — just show the e-ticket on your phone.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon">⭐</div>
+            <h3>Rated Operators</h3>
+            <p>Real ratings from real passengers. Choose only the best-rated bus operators for a safe journey.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon">🎁</div>
+            <h3>Best Prices</h3>
+            <p>Compare prices across 500+ operators and find the cheapest, most comfortable ride every time.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     TRAVEL SCENES ANIMATION
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="parallax-section travel-scenes" id="travelScenes" data-parallax="0.2">
+    <div class="section-header">
+        <span class="section-tag">Experience the Journey</span>
+        <h2 class="section-title">Watch the World Go By</h2>
+        <p class="section-subtitle">From bustling cities to serene highways — every ride is an adventure.</p>
+    </div>
+    <div class="scene-wrapper">
+        <!-- Sky -->
+        <div class="landscape">
+            <div class="sky-layer"></div>
+            <!-- Mountains -->
+            <div class="mountains-layer">
+                <div class="mountain"></div>
+                <div class="mountain"></div>
+                <div class="mountain"></div>
+                <div class="mountain"></div>
+                <div class="mountain"></div>
+                <div class="mountain"></div>
+            </div>
+            <!-- Trees -->
+            <div class="trees-layer">
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+                <div class="tree"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+            </div>
+            <!-- Road -->
+            <div class="scene-road"></div>
+        </div>
+        <!-- Mini Bus -->
+        <div class="scene-bus">
+            <div class="scene-bus-body">
+                <div class="scene-bus-windows">
+                    <div class="scene-bus-win"></div>
+                    <div class="scene-bus-win"></div>
+                    <div class="scene-bus-win"></div>
+                    <div class="scene-bus-win"></div>
+                    <div class="scene-bus-win"></div>
+                </div>
+            </div>
+            <div class="scene-bus-wheel"></div>
+            <div class="scene-bus-wheel"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     POPULAR ROUTES
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="parallax-section routes-section" id="routes" data-parallax="0.15">
+    <div class="section-header">
+        <span class="section-tag">Popular Routes</span>
+        <h2 class="section-title">Top Destinations Travellers Love</h2>
+        <p class="section-subtitle">These routes are booked thousands of times every day.</p>
+    </div>
+    <div class="routes-grid">
+        {% for r in popular_routes %}
+        <div class="route-card glass-card" onclick="window.location.href='{{ url_for('booking') }}'">
+            <div class="route-icon">🚌</div>
+            <div class="route-info">
+                <h4>{{ r.from }} → {{ r.to }}</h4>
+                <p>{{ r.buses }}+ buses daily</p>
+            </div>
+            <div class="route-price">
+                <div class="price">₹{{ r.price }}</div>
+                <div class="label">starting</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     STATS
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-item">
+            <h3 id="statRoutes">10,000+</h3>
+            <p>Bus Routes</p>
+        </div>
+        <div class="stat-item">
+            <h3 id="statOperators">500+</h3>
+            <p>Bus Operators</p>
+        </div>
+        <div class="stat-item">
+            <h3 id="statUsers">2M+</h3>
+            <p>Happy Travellers</p>
+        </div>
+        <div class="stat-item">
+            <h3 id="statCities">100+</h3>
+            <p>Cities Covered</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     CTA SECTION
+     ═══════════════════════════════════════════════════════════════════ -->
+<section class="parallax-section" style="text-align:center; padding: 6rem 2rem;">
+    <h2 class="section-title" style="margin-bottom: 1rem;">Ready to Hit the Road?</h2>
+    <p class="section-subtitle" style="margin-bottom: 2.5rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+        Join millions of travellers who book smarter, travel better.
+    </p>
+    {% if session.get('user_id') %}
+    <a href="{{ url_for('booking') }}" class="btn btn-primary btn-lg">🎫 Search Buses Now</a>
+    {% else %}
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create Free Account →</a>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ── 3D Bus arrival animation callback ──
+    const pbus = document.getElementById('premiumBus');
+    if (pbus) {
+        pbus.addEventListener('animationend', () => {
+            pbus.classList.add('arrived');
+        });
+    }
+
+    // ── Parallax scroll effect on sections ──
+    window.addEventListener('scroll', () => {
+        const sections = document.querySelectorAll('[data-parallax]');
+        sections.forEach(sec => {
+            const speed = parseFloat(sec.dataset.parallax) || 0.2;
+            const rect = sec.getBoundingClientRect();
+            const offset = (window.innerHeight - rect.top) * speed;
+            const bg = sec.querySelector('.parallax-bg');
+            if (bg) bg.style.transform = `translateY(${offset}px)`;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Passenger Details — RouteRush{% endblock %}
+
+{% block content %}
+<div class="details-page">
+    <!-- Parallax Banner -->
+    <div class="banner-parallax">
+        <div class="banner-bg"></div>
+        <img src="{{ url_for('static', filename='images/blue_bus_nobg.png') }}" class="banner-bus" alt="Premium Blue Bus">
+        <div class="banner-content">
+            <h1>Complete Booking</h1>
+            <p>Just a few details to confirm your premium seats</p>
+        </div>
+    </div>
+
+    <div class="details-container">
+        <div class="section-header" style="margin-bottom:2rem;">
+            <span class="section-tag">Step 3 of 5</span>
+            <h2 class="section-title" style="font-size:1.8rem;">Passenger Details</h2>
+            <p class="section-subtitle">Enter details for each passenger as they appear on the ID card.</p>
+        </div>
+
+        <!-- Bus Summary Bar -->
+        {% if bus %}
+        <div class="bus-info-bar glass-card" style="margin-bottom:2rem;">
+            <div>
+                <strong>{{ bus.bus_name }}</strong>
+                <span style="color:var(--clr-text-muted);"> • {{ bus.bus_type }}</span>
+            </div>
+            <div>
+                {{ bus.from_city }} → {{ bus.to_city }} • {{ travel_date }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Passenger Forms -->
+        <form id="passengerForm">
+            {% for seat in selected_seats %}
+            <div class="passenger-form-card glass-card">
+                <h3>
+                    <span class="passenger-number">{{ loop.index }}</span>
+                    Passenger {{ loop.index }} — Seat <span style="color:var(--clr-primary);">{{ seat }}</span>
+                </h3>
+                <div class="passenger-fields">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Full Name</label>
+                        <input type="text" class="form-control passenger-name" data-seat="{{ seat }}" placeholder="Enter full name" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Age</label>
+                        <input type="number" class="form-control passenger-age" data-seat="{{ seat }}" placeholder="Age" min="1" max="120" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Gender</label>
+                        <select class="form-control passenger-gender" data-seat="{{ seat }}" required>
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Contact Info -->
+            <div class="contact-info-card glass-card">
+                <h3 style="margin-bottom:1rem;">📞 Contact Information</h3>
+                <div class="contact-fields">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Email Address</label>
+                        <input type="email" id="contactEmail" class="form-control" placeholder="For e-ticket delivery" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Phone Number</label>
+                        <input type="tel" id="contactPhone" class="form-control" placeholder="+91 XXXXX XXXXX" required>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align:right; margin-top:1.5rem;">
+                <a href="javascript:history.back()" class="btn btn-secondary" style="margin-right:1rem;">← Back</a>
+                <button type="submit" class="btn btn-primary btn-lg">Proceed to Payment →</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const bus = document.querySelector('.banner-bus');
+    if (bus) bus.style.transform = `translateX(${scrolled * 0.2}px) translateY(${scrolled * 0.15}px)`;
+});
+
+document.getElementById('passengerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // Collect all passenger data
+    const passengers = [];
+    const names   = document.querySelectorAll('.passenger-name');
+    const ages    = document.querySelectorAll('.passenger-age');
+    const genders = document.querySelectorAll('.passenger-gender');
+
+    for (let i = 0; i < names.length; i++) {
+        if (!names[i].value || !ages[i].value || !genders[i].value) {
+            alert('Please fill in all passenger details.');
+            return;
+        }
+        passengers.push({
+            name:   names[i].value,
+            age:    parseInt(ages[i].value),
+            gender: genders[i].value,
+            seat:   names[i].dataset.seat
+        });
+    }
+
+    // Store in sessionStorage for the payment page
+    sessionStorage.setItem('passengers', JSON.stringify(passengers));
+    sessionStorage.setItem('contactEmail', document.getElementById('contactEmail').value);
+    sessionStorage.setItem('contactPhone', document.getElementById('contactPhone').value);
+
+    window.location.href = '/payment';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — RouteRush{% endblock %}
+
+{% block content %}
+<div class="bookings-page">
+    <div class="bookings-container">
+        <div class="section-header" style="margin-bottom:2rem;">
+            <span class="section-tag">Your Journeys</span>
+            <h2 class="section-title" style="font-size:1.8rem;">My Bookings</h2>
+        </div>
+
+        {% if bookings %}
+            {% for b in bookings %}
+            <div class="booking-item glass-card">
+                <div>
+                    <div class="booking-item-route">
+                        <span>{{ b.from_city }}</span>
+                        <span style="color:var(--clr-primary);">→</span>
+                        <span>{{ b.to_city }}</span>
+                        <span class="booking-status confirmed">{{ b.status }}</span>
+                    </div>
+                    <div class="booking-item-meta">
+                        <span>🚌 {{ b.bus_name }}</span>
+                        <span>📅 {{ b.travel_date }}</span>
+                        <span>🕐 {{ b.departure_time }} — {{ b.arrival_time }}</span>
+                        <span>👤 {{ b.total_passengers }} passengers</span>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:1.3rem; font-weight:700; color:var(--clr-success); margin-bottom:0.5rem;">
+                        ₹{{ b.total_amount|int }}
+                    </div>
+                    <a href="{{ url_for('ticket', booking_id=b.booking_id) }}" class="btn btn-primary btn-sm">
+                        View Ticket
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="glass-card" style="text-align:center; padding:4rem 2rem;">
+                <div style="font-size:4rem; margin-bottom:1rem;">🎫</div>
+                <h3>No Bookings Yet</h3>
+                <p style="color:var(--clr-text-muted); margin-bottom:1.5rem;">You haven't booked any trips yet. Let's change that!</p>
+                <a href="{{ url_for('booking') }}" class="btn btn-primary">Search Buses</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RouteRush — India's premium bus ticket booking platform. Book AC sleeper, Volvo multi-axle, and more at the best prices.">
+    <title>{% block title %}RouteRush — Book Bus Tickets Online{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- ── Navigation ──────────────────────────────────────────────── -->
+    <nav class="navbar" id="navbar">
+        <a href="{{ url_for('landing') }}" class="nav-brand">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="RouteRush Logo">
+            <h1>RouteRush</h1>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+        </button>
+
+        <ul class="nav-links" id="navLinks">
+            <li><a href="{{ url_for('landing') }}">Home</a></li>
+            {% if session.get('user_id') %}
+                <li><a href="{{ url_for('booking') }}">Book Tickets</a></li>
+                <li><a href="{{ url_for('my_bookings') }}">My Bookings</a></li>
+                <li><a href="{{ url_for('admin') }}">Admin</a></li>
+                <li><a href="#" style="color: var(--clr-accent-gold);">Hi, {{ session.get('full_name', 'User') }}</a></li>
+                <li><a href="{{ url_for('logout') }}" class="btn-nav">Logout</a></li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('register') }}" class="btn-nav">Sign Up</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- ── Flash Messages ──────────────────────────────────────────── -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" id="flashContainer">
+        {% for category, message in messages %}
+        <div class="flash-msg {{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- ── Animated Background (Global) ────────────────────────────── -->
+    <div class="animated-bg" id="animatedBg" aria-hidden="true">
+        <canvas id="particleCanvas"></canvas>
+        <div class="bg-grid-overlay"></div>
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+        <div class="bg-gradient-mesh"></div>
+    </div>
+
+    <!-- ── Page Transition Overlay ────────────────────────────────── -->
+    <div class="page-transition-overlay" id="pageTransition">
+        <div class="curtain"></div>
+        <img src="{{ url_for('static', filename='images/blue_bus_nobg.png') }}" class="transition-bus" alt="">
+        <div class="transition-speed-lines">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div class="transition-logo">RouteRush</div>
+    </div>
+
+    <!-- ── Main Content ────────────────────────────────────────────── -->
+    <main class="page-enter">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ── Footer ──────────────────────────────────────────────────── -->
+    {% block footer %}
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="nav-brand">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="RouteRush" style="width:36px;height:36px;border-radius:8px;">
+                    <h1 style="font-size:1.2rem;">RouteRush</h1>
+                </div>
+                <p>India's most trusted bus ticket booking platform.  Premium comfort, unbeatable prices, and 24/7 customer support.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('landing') }}">Home</a></li>
+                    <li><a href="{{ url_for('booking') }}">Book Tickets</a></li>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Top Routes</h4>
+                <ul>
+                    <li><a href="#">Chennai → Bangalore</a></li>
+                    <li><a href="#">Mumbai → Pune</a></li>
+                    <li><a href="#">Delhi → Jaipur</a></li>
+                    <li><a href="#">Mumbai → Goa</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Cancellation Policy</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 RouteRush. All rights reserved. Built with ❤️ for travellers.</p>
+        </div>
+    </footer>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    <!-- ── Page Transition Script ──────────────────────────────────── -->
+    <script>
+    (function() {
+        const overlay = document.getElementById('pageTransition');
+        if (!overlay) return;
+
+        // Intercept all internal link clicks
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+
+            const href = link.getAttribute('href');
+            // Skip anchors, javascript:, external links, and same-page links
+            if (!href ||
+                href.startsWith('#') ||
+                href.startsWith('javascript:') ||
+                href.startsWith('http') ||
+                link.target === '_blank' ||
+                link.hasAttribute('download')) {
+                return;
+            }
+
+            // Skip if on same page
+            if (href === window.location.pathname) return;
+
+            e.preventDefault();
+
+            // Trigger exit animation
+            document.body.classList.add('page-exit');
+            overlay.classList.add('exit-active');
+
+            // Navigate after animation completes
+            setTimeout(function() {
+                window.location.href = href;
+            }, 900);
+        });
+
+        // Handle form submissions (like login)
+        document.querySelectorAll('form').forEach(function(form) {
+            form.addEventListener('submit', function(e) {
+                // Don't animate POST form submissions — let them submit normally
+            });
+        });
+
+        // On page load, ensure overlay is hidden
+        window.addEventListener('pageshow', function(e) {
+            overlay.classList.remove('exit-active');
+            document.body.classList.remove('page-exit');
+        });
+    })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

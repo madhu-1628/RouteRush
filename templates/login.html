@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login — RouteRush{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <img src="{{ url_for('static', filename='images/real_bus.png') }}" class="auth-bg-bus-img" alt="Rush Bus">
+
+    <div class="auth-container">
+        <div class="auth-card glass-card">
+            <div class="logo-area">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="RouteRush">
+                <h2>Welcome Back!</h2>
+                <p class="auth-subtitle">Sign in to book your next journey</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label for="username">Username or Email</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username or email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="margin-top:0.5rem;">Sign In →</button>
+            </form>
+
+            <div class="divider">or</div>
+
+            <p class="auth-link">
+                Don't have an account? <a href="{{ url_for('register') }}">Create one for free</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

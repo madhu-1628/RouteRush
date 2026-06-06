@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Your Ticket — {{ booking.booking_id }} — RouteRush{% endblock %}
+
+{% block content %}
+<div class="ticket-page">
+    <div class="ticket-container">
+        <!-- Success Banner -->
+        <div class="ticket-success">
+            <div class="success-icon">✓</div>
+            <h2>Booking Confirmed!</h2>
+            <p>Your bus ticket has been booked successfully. Have a great journey! 🎉</p>
+        </div>
+
+        <!-- E-Ticket -->
+        <div class="e-ticket" id="eTicket">
+            <!-- Header -->
+            <div class="ticket-header">
+                <div class="th-left">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="RouteRush">
+                    <div>
+                        <h3>RouteRush</h3>
+                        <div class="ticket-id">{{ booking.booking_id }}</div>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:0.85rem; opacity:0.8;">Status</div>
+                    <div style="font-weight:700; color:#86efac; text-transform:uppercase;">{{ booking.status }}</div>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="ticket-body">
+                <!-- Route Info -->
+                <div class="ticket-route-info">
+                    <div class="ticket-city">
+                        <div class="city-name">{{ bus.from_city }}</div>
+                        <div class="city-time">{{ bus.departure_time }}</div>
+                        <div class="city-date">{{ booking.travel_date }}</div>
+                    </div>
+                    <div class="ticket-travel-line">
+                        <div class="travel-duration">{{ bus.duration }}</div>
+                        <div class="travel-line"></div>
+                    </div>
+                    <div class="ticket-city">
+                        <div class="city-name">{{ bus.to_city }}</div>
+                        <div class="city-time">{{ bus.arrival_time }}</div>
+                        <div class="city-date">{{ booking.travel_date }}</div>
+                    </div>
+                </div>
+
+                <!-- Details Grid -->
+                <div class="ticket-details-grid">
+                    <div class="ticket-detail-item">
+                        <div class="tdi-label">Bus Name</div>
+                        <div class="tdi-value">{{ bus.bus_name }}</div>
+                    </div>
+                    <div class="ticket-detail-item">
+                        <div class="tdi-label">Bus Number</div>
+                        <div class="tdi-value">{{ bus.bus_number }}</div>
+                    </div>
+                    <div class="ticket-detail-item">
+                        <div class="tdi-label">Bus Type</div>
+                        <div class="tdi-value">{{ bus.bus_type }}</div>
+                    </div>
+                    <div class="ticket-detail-item">
+                        <div class="tdi-label">Booking ID</div>
+                        <div class="tdi-value" style="color:var(--clr-primary-light);">{{ booking.booking_id }}</div>
+                    </div>
+                    <div class="ticket-detail-item">
+                        <div class="tdi-label">Transaction</div>
+                        <div class="tdi-value" style="font-size:0.85rem;">{{ payment.transaction_id }}</div>
+                    </div>
+                    <div class="ticket-detail-item">
+                        <div class="tdi-label">Payment Method</div>
+                        <div class="tdi-value" style="text-transform:capitalize;">{{ payment.payment_method }}</div>
+                    </div>
+                </div>
+
+                <!-- Passengers -->
+                <div class="ticket-passengers">
+                    <h4>👤 Passengers ({{ passengers|length }})</h4>
+                    {% for p in passengers %}
+                    <div class="ticket-passenger-row">
+                        <div>
+                            <strong>{{ p.name }}</strong>
+                            <span style="color:var(--clr-text-dim); margin-left:0.5rem;">{{ p.gender }}, {{ p.age }} yrs</span>
+                        </div>
+                        <span class="seat-tag">Seat {{ p.seat_number }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Footer with QR and total -->
+            <div class="ticket-footer">
+                <div class="ticket-qr">
+                    <div class="ticket-qr-pattern"></div>
+                </div>
+                <div class="ticket-total">
+                    <div class="total-label">Total Paid</div>
+                    <div class="total-amount">₹{{ booking.total_amount|int }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="ticket-actions">
+            <button class="btn btn-primary btn-lg" onclick="downloadTicket()">
+                📥 Download Ticket
+            </button>
+            <a href="{{ url_for('booking') }}" class="btn btn-secondary btn-lg">
+                🎫 Book Another Trip
+            </a>
+            <a href="{{ url_for('my_bookings') }}" class="btn btn-secondary btn-lg">
+                📋 My Bookings
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function downloadTicket() {
+    /* Create a printable version of the ticket */
+    const ticket = document.getElementById('eTicket');
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>RouteRush Ticket - {{ booking.booking_id }}</title>
+            <style>
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #333; padding: 20px; }
+                .ticket-print { max-width: 700px; margin: 0 auto; border: 2px solid #e63946; border-radius: 12px; overflow: hidden; }
+                .tp-header { background: #e63946; color: #fff; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+                .tp-header h2 { font-size: 1.5rem; }
+                .tp-body { padding: 25px; }
+                .tp-route { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 2px dashed #ddd; }
+                .tp-city { text-align: center; }
+                .tp-city .name { font-size: 1.3rem; font-weight: 700; }
+                .tp-city .time { font-size: 1.1rem; color: #e63946; font-weight: 600; }
+                .tp-city .date { font-size: 0.85rem; color: #888; }
+                .tp-arrow { font-size: 2rem; color: #e63946; }
+                .tp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+                .tp-item { padding: 8px 12px; background: #f8f8f8; border-radius: 8px; }
+                .tp-item .label { font-size: 0.75rem; color: #888; text-transform: uppercase; }
+                .tp-item .value { font-weight: 600; }
+                .tp-passengers { margin-bottom: 15px; }
+                .tp-passengers h4 { margin-bottom: 8px; }
+                .tp-prow { display: flex; justify-content: space-between; padding: 6px 10px; background: #f8f8f8; margin-bottom: 4px; border-radius: 4px; }
+                .tp-footer { display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; background: #f0f0f0; }
+                .tp-total .amount { font-size: 1.8rem; font-weight: 900; color: #16a34a; }
+                @media print { body { padding: 0; } .no-print { display: none; } }
+            </style>
+        </head>
+        <body>
+            <div class="ticket-print">
+                <div class="tp-header">
+                    <h2>🚌 RouteRush E-Ticket</h2>
+                    <div>
+                        <div style="font-size:0.85rem;">Booking ID</div>
+                        <div style="font-weight:700;">{{ booking.booking_id }}</div>
+                    </div>
+                </div>
+                <div class="tp-body">
+                    <div class="tp-route">
+                        <div class="tp-city">
+                            <div class="name">{{ bus.from_city }}</div>
+                            <div class="time">{{ bus.departure_time }}</div>
+                            <div class="date">{{ booking.travel_date }}</div>
+                        </div>
+                        <div class="tp-arrow">→</div>
+                        <div class="tp-city">
+                            <div class="name">{{ bus.to_city }}</div>
+                            <div class="time">{{ bus.arrival_time }}</div>
+                            <div class="date">{{ booking.travel_date }}</div>
+                        </div>
+                    </div>
+                    <div class="tp-grid">
+                        <div class="tp-item"><div class="label">Bus Name</div><div class="value">{{ bus.bus_name }}</div></div>
+                        <div class="tp-item"><div class="label">Bus Number</div><div class="value">{{ bus.bus_number }}</div></div>
+                        <div class="tp-item"><div class="label">Type</div><div class="value">{{ bus.bus_type }}</div></div>
+                        <div class="tp-item"><div class="label">Duration</div><div class="value">{{ bus.duration }}</div></div>
+                        <div class="tp-item"><div class="label">Transaction ID</div><div class="value">{{ payment.transaction_id }}</div></div>
+                        <div class="tp-item"><div class="label">Payment</div><div class="value" style="text-transform:capitalize;">{{ payment.payment_method }}</div></div>
+                    </div>
+                    <div class="tp-passengers">
+                        <h4>Passengers ({{ passengers|length }})</h4>
+                        {% for p in passengers %}
+                        <div class="tp-prow">
+                            <span><strong>{{ p.name }}</strong> ({{ p.gender }}, {{ p.age }})</span>
+                            <span style="color:#e63946; font-weight:600;">Seat {{ p.seat_number }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="tp-footer">
+                    <div style="font-size:0.8rem; color:#888;">
+                        Print this ticket or show on your phone.<br>
+                        Board the bus 15 minutes before departure.
+                    </div>
+                    <div class="tp-total">
+                        <div style="font-size:0.75rem; color:#888;">Total Paid</div>
+                        <div class="amount">₹{{ booking.total_amount|int }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="no-print" style="text-align:center; margin-top:20px;">
+                <button onclick="window.print()" style="padding:10px 30px; background:#e63946; color:#fff; border:none; border-radius:8px; font-size:1rem; cursor:pointer;">
+                    🖨️ Print Ticket
+                </button>
+            </div>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+}
+</script>
+{% endblock %}

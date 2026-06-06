@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Payment — RouteRush{% endblock %}
+
+{% block content %}
+<div class="payment-page">
+    <div class="section-header" style="margin-bottom:2rem;">
+        <span class="section-tag">Step 4 of 5</span>
+        <h2 class="section-title" style="font-size:1.8rem;">Secure Payment</h2>
+        <p class="section-subtitle">Choose your preferred payment method and complete the booking.</p>
+    </div>
+
+    <div class="payment-container">
+        <!-- Payment Methods -->
+        <div class="payment-methods">
+            <!-- Credit / Debit Card -->
+            <div class="payment-method-card glass-card active" data-method="card" onclick="selectPayment('card', this)">
+                <div class="pm-header">
+                    <div class="pm-icon">💳</div>
+                    <div>
+                        <h4>Credit / Debit Card</h4>
+                        <p style="font-size:0.8rem; color:var(--clr-text-muted);">Visa, Mastercard, RuPay</p>
+                    </div>
+                    <div class="pm-radio"></div>
+                </div>
+                <div class="pm-body">
+                    <div class="form-group">
+                        <label>Card Number</label>
+                        <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+                    <div class="card-input-group">
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="text" class="form-control" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="password" class="form-control" id="cardCvv" placeholder="•••" maxlength="4">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Cardholder Name</label>
+                        <input type="text" class="form-control" id="cardName" placeholder="Name on card">
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPI -->
+            <div class="payment-method-card glass-card" data-method="upi" onclick="selectPayment('upi', this)">
+                <div class="pm-header">
+                    <div class="pm-icon">📲</div>
+                    <div>
+                        <h4>UPI</h4>
+                        <p style="font-size:0.8rem; color:var(--clr-text-muted);">Google Pay, PhonePe, Paytm</p>
+                    </div>
+                    <div class="pm-radio"></div>
+                </div>
+                <div class="pm-body">
+                    <div class="form-group">
+                        <label>UPI ID</label>
+                        <input type="text" class="form-control" id="upiId" placeholder="yourname@upi">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Net Banking -->
+            <div class="payment-method-card glass-card" data-method="netbanking" onclick="selectPayment('netbanking', this)">
+                <div class="pm-header">
+                    <div class="pm-icon">🏦</div>
+                    <div>
+                        <h4>Net Banking</h4>
+                        <p style="font-size:0.8rem; color:var(--clr-text-muted);">All major banks supported</p>
+                    </div>
+                    <div class="pm-radio"></div>
+                </div>
+                <div class="pm-body">
+                    <div class="form-group">
+                        <label>Select Bank</label>
+                        <select class="form-control" id="bankSelect">
+                            <option value="">Choose your bank</option>
+                            <option value="sbi">State Bank of India</option>
+                            <option value="hdfc">HDFC Bank</option>
+                            <option value="icici">ICICI Bank</option>
+                            <option value="axis">Axis Bank</option>
+                            <option value="kotak">Kotak Mahindra Bank</option>
+                            <option value="bob">Bank of Baroda</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallet -->
+            <div class="payment-method-card glass-card" data-method="wallet" onclick="selectPayment('wallet', this)">
+                <div class="pm-header">
+                    <div class="pm-icon">👛</div>
+                    <div>
+                        <h4>Wallet</h4>
+                        <p style="font-size:0.8rem; color:var(--clr-text-muted);">Paytm, Amazon Pay, MobiKwik</p>
+                    </div>
+                    <div class="pm-radio"></div>
+                </div>
+                <div class="pm-body">
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" class="form-control" placeholder="+91 XXXXX XXXXX">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-success btn-lg w-full mt-3" onclick="processPayment()">
+                🔒 Pay ₹{{ total }} Securely
+            </button>
+        </div>
+
+        <!-- Payment Summary -->
+        <div>
+            <div class="payment-summary-card glass-card" style="position:sticky; top:100px;">
+                <h3 style="margin-bottom:1.5rem; padding-bottom:0.75rem; border-bottom:1px solid var(--clr-glass-border);">
+                    💰 Fare Summary
+                </h3>
+
+                {% if bus %}
+                <div class="summary-detail" style="margin-bottom:1rem;">
+                    <span class="label">{{ bus.bus_name }}</span>
+                </div>
+                <div class="summary-detail">
+                    <span class="label">{{ bus.from_city }} → {{ bus.to_city }}</span>
+                </div>
+                <div class="summary-detail">
+                    <span class="label">Travel Date</span>
+                    <span class="value">{{ travel_date }}</span>
+                </div>
+                {% endif %}
+
+                <div style="margin:1rem 0;">
+                    <div style="font-size:0.85rem; color:var(--clr-text-dim); margin-bottom:0.5rem;">Selected Seats:</div>
+                    <div class="selected-seats-list">
+                        {% for seat in selected_seats %}
+                        <span class="seat-tag">{{ seat }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="fare-breakdown">
+                    <div class="fare-item">
+                        <span class="fare-label">Base Fare ({{ selected_seats|length }} × ₹{{ bus.price if bus else 0 }})</span>
+                        <span>₹{{ total }}</span>
+                    </div>
+                    <div class="fare-item">
+                        <span class="fare-label">Service Tax (5%)</span>
+                        <span>₹{{ (total * 0.05)|round|int }}</span>
+                    </div>
+                    <div class="fare-item" style="color:var(--clr-success);">
+                        <span class="fare-label">Discount</span>
+                        <span>-₹{{ (total * 0.05)|round|int }}</span>
+                    </div>
+                </div>
+
+                <div class="fare-total">
+                    <span>Total Payable</span>
+                    <span class="amount">₹{{ total }}</span>
+                </div>
+
+                <div style="margin-top:1rem; padding:0.75rem; background:rgba(34,197,94,0.1); border-radius:var(--radius-md); font-size:0.8rem; color:#86efac; text-align:center;">
+                    🔒 SSL Encrypted · 100% Secure Payment
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Processing Overlay -->
+<div class="payment-overlay" id="paymentOverlay">
+    <div class="payment-loader"></div>
+    <p id="paymentStatus">Processing your payment…</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ── Payment Processing (AJAX / JSON) ──────────────────────────────
+   The payment is processed asynchronously via AJAX POST to /api/payment.
+   The server validates the payment, creates the booking record,
+   and returns a JSON response with booking_id and transaction_id.
+   This avoids full page reloads during the most critical step.
+   ──────────────────────────────────────────────────────────────────── */
+
+let selectedMethod = 'card';
+
+function selectPayment(method, el) {
+    document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedMethod = method;
+}
+
+function processPayment() {
+    const passengers = JSON.parse(sessionStorage.getItem('passengers') || '[]');
+    if (passengers.length === 0) {
+        alert('No passenger data found. Please go back and fill in details.');
+        return;
+    }
+
+    // Show processing overlay
+    const overlay = document.getElementById('paymentOverlay');
+    overlay.classList.add('active');
+
+    const statusText = document.getElementById('paymentStatus');
+    const steps = [
+        'Verifying payment details…',
+        'Connecting to payment gateway…',
+        'Authorizing transaction…',
+        'Confirming your booking…',
+        'Almost there…'
+    ];
+
+    let step = 0;
+    const stepInterval = setInterval(() => {
+        step++;
+        if (step < steps.length) {
+            statusText.textContent = steps[step];
+        }
+    }, 800);
+
+    // AJAX payment call
+    fetch('/api/payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            passengers: passengers,
+            payment_method: selectedMethod
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        clearInterval(stepInterval);
+        if (data.status === 'success') {
+            statusText.textContent = '✅ Payment Successful!';
+            setTimeout(() => {
+                window.location.href = '/ticket/' + data.booking_id;
+            }, 1500);
+        } else {
+            overlay.classList.remove('active');
+            alert('Payment failed: ' + (data.message || 'Unknown error'));
+        }
+    })
+    .catch(err => {
+        clearInterval(stepInterval);
+        overlay.classList.remove('active');
+        alert('Payment error: ' + err.message);
+    });
+}
+
+// Card number formatting
+const cardNumInput = document.getElementById('cardNumber');
+if (cardNumInput) {
+    cardNumInput.addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+        v = v.match(/.{1,4}/g)?.join(' ') || v;
+        e.target.value = v;
+    });
+}
+const cardExpiryInput = document.getElementById('cardExpiry');
+if (cardExpiryInput) {
+    cardExpiryInput.addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g, '');
+        if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2);
+        e.target.value = v;
+    });
+}
+</script>
+{% endblock %}

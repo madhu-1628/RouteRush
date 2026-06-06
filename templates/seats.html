@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Select Seats — {{ bus.bus_name }} — RouteRush{% endblock %}
+
+{% block content %}
+<div class="seats-page">
+    <!-- Parallax Banner -->
+    <div class="banner-parallax">
+        <div class="banner-bg"></div>
+        <img src="{{ url_for('static', filename='images/blue_bus_nobg.png') }}" class="banner-bus" alt="Premium Blue Bus">
+        <div class="banner-content">
+            <h1>Select Your Seats</h1>
+            <p>Choose the best spot for your journey</p>
+        </div>
+    </div>
+
+    <!-- Bus Info Bar -->
+    <div class="bus-info-bar glass-card" style="max-width:1100px; margin:0 auto 2rem;">
+        <div>
+            <h2 style="font-size:1.4rem;">{{ bus.bus_name }}</h2>
+            <p style="color:var(--clr-text-muted); font-size:0.9rem;">{{ bus.operator }} • {{ bus.bus_type }} • {{ bus.bus_number }}</p>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:1.1rem; font-weight:600;">{{ bus.from_city }} → {{ bus.to_city }}</div>
+            <div style="color:var(--clr-text-muted); font-size:0.9rem;">{{ bus.departure_time }} — {{ bus.arrival_time }} • {{ bus.duration }}</div>
+        </div>
+    </div>
+
+    <div class="seats-container">
+        <!-- Seat Layout -->
+        <div>
+            <div class="seat-layout-container glass-card">
+                <h3 style="margin-bottom:1rem;">Choose Your Seats</h3>
+
+                <!-- Legend -->
+                <div class="seat-legend">
+                    <div class="legend-item">
+                        <div class="legend-seat available"></div> Available
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat selected"></div> Selected
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat booked"></div> Booked
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat ladies"></div> Ladies
+                    </div>
+                </div>
+
+                <!-- Bus-shaped layout -->
+                <div class="bus-layout">
+                    <div class="bus-layout-header">
+                        <div class="door-label">🚪 Door</div>
+                        <div class="steering-icon" title="Driver"></div>
+                    </div>
+                    <div class="seat-grid seater" id="seatGrid">
+                        <!-- Seats are rendered by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="seat-summary">
+            <div class="summary-card glass-card">
+                <h3>Booking Summary</h3>
+                <div class="summary-route">
+                    <strong>{{ bus.from_city }}</strong>
+                    <span style="color:var(--clr-primary);">→</span>
+                    <strong>{{ bus.to_city }}</strong>
+                </div>
+                <div class="summary-detail">
+                    <span class="label">Travel Date</span>
+                    <span class="value" id="summaryDate">{{ travel_date }}</span>
+                </div>
+                <div class="summary-detail">
+                    <span class="label">Bus Type</span>
+                    <span class="value">{{ bus.bus_type }}</span>
+                </div>
+                <div class="summary-detail">
+                    <span class="label">Departure</span>
+                    <span class="value">{{ bus.departure_time }}</span>
+                </div>
+                <div class="summary-detail">
+                    <span class="label">Price / Seat</span>
+                    <span class="value">₹{{ bus.price }}</span>
+                </div>
+                <div class="summary-detail">
+                    <span class="label">Selected Seats</span>
+                    <span class="value" id="seatCount">0</span>
+                </div>
+                <div class="selected-seats-list" id="selectedSeatsList">
+                    <span style="color:var(--clr-text-dim); font-size:0.85rem;">No seats selected</span>
+                </div>
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span class="total-price" id="totalPrice">₹0</span>
+                </div>
+                <button class="btn btn-primary w-full mt-2" id="proceedBtn" disabled onclick="proceedToDetails()">
+                    Proceed to Details →
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const bus = document.querySelector('.banner-bus');
+    if (bus) bus.style.transform = `translateX(${scrolled * 0.2}px) translateY(${scrolled * 0.15}px)`;
+});
+
+/* ── AJAX Seat Availability Check ───────────────────────────────────
+   Uses AJAX to fetch the list of already-booked seats from the server
+   in JSON format, enabling real-time seat-map rendering without a
+   page reload. This is critical for multi-user scenarios where seats
+   can be booked concurrently.
+   ──────────────────────────────────────────────────────────────────── */
+
+const BUS_ID       = {{ bus.id }};
+const TRAVEL_DATE  = "{{ travel_date }}";
+const PRICE        = {{ bus.price }};
+const TOTAL_SEATS  = {{ bus.total_seats }};
+const IS_SLEEPER   = "{{ bus.bus_type }}".toLowerCase().includes('sleeper');
+
+let selectedSeats = [];
+let bookedSeats   = [];
+
+// Fetch booked seats via AJAX
+fetch(`/api/seats/${BUS_ID}?date=${TRAVEL_DATE}`)
+    .then(r => r.json())
+    .then(data => {
+        bookedSeats = data.booked_seats;
+        renderSeatMap();
+    });
+
+function renderSeatMap() {
+    const grid = document.getElementById('seatGrid');
+    grid.className = IS_SLEEPER ? 'seat-grid sleeper' : 'seat-grid seater';
+    grid.innerHTML = '';
+
+    const rows = IS_SLEEPER ? Math.ceil(TOTAL_SEATS / 3) : Math.ceil(TOTAL_SEATS / 4);
+    const cols = IS_SLEEPER ? 3 : 4;
+    let seatNum = 1;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (seatNum > TOTAL_SEATS) {
+                // empty cell
+                const empty = document.createElement('div');
+                if ((IS_SLEEPER && c === 2) || (!IS_SLEEPER && c === 2)) {
+                    empty.className = 'aisle';
+                }
+                grid.appendChild(empty);
+                // also add aisle if needed
+                if (!IS_SLEEPER && c === 1) {
+                    const aisle = document.createElement('div');
+                    aisle.className = 'aisle';
+                    grid.appendChild(aisle);
+                }
+                continue;
+            }
+
+            // Add aisle between col 1 and 2 for seater (2+2 layout)
+            if (!IS_SLEEPER && c === 2) {
+                const aisle = document.createElement('div');
+                aisle.className = 'aisle';
+                grid.appendChild(aisle);
+            }
+            if (IS_SLEEPER && c === 2) {
+                const aisle = document.createElement('div');
+                aisle.className = 'aisle';
+                grid.appendChild(aisle);
+            }
+
+            const label = String.fromCharCode(65 + r) + (c + 1);
+            const seat = document.createElement('div');
+            seat.className = 'seat' + (IS_SLEEPER ? ' sleeper-seat' : '');
+            seat.textContent = label;
+            seat.dataset.seat = label;
+
+            if (bookedSeats.includes(label)) {
+                seat.classList.add('booked');
+                seat.title = 'Already booked';
+            } else {
+                // Randomly mark some as ladies seats for demo
+                if (c === 0 && r % 4 === 3) {
+                    seat.classList.add('ladies');
+                }
+                seat.onclick = () => toggleSeat(label, seat);
+            }
+
+            grid.appendChild(seat);
+            seatNum++;
+        }
+    }
+}
+
+function toggleSeat(label, el) {
+    if (el.classList.contains('booked')) return;
+
+    if (selectedSeats.includes(label)) {
+        selectedSeats = selectedSeats.filter(s => s !== label);
+        el.classList.remove('selected');
+    } else {
+        if (selectedSeats.length >= 6) {
+            alert('You can select up to 6 seats at a time.');
+            return;
+        }
+        selectedSeats.push(label);
+        el.classList.add('selected');
+    }
+
+    updateSummary();
+}
+
+function updateSummary() {
+    document.getElementById('seatCount').textContent = selectedSeats.length;
+    const total = selectedSeats.length * PRICE;
+    document.getElementById('totalPrice').textContent = '₹' + total;
+    document.getElementById('proceedBtn').disabled = selectedSeats.length === 0;
+
+    const list = document.getElementById('selectedSeatsList');
+    if (selectedSeats.length === 0) {
+        list.innerHTML = '<span style="color:var(--clr-text-dim); font-size:0.85rem;">No seats selected</span>';
+    } else {
+        list.innerHTML = selectedSeats.map(s => `<span class="seat-tag">${s}</span>`).join('');
+    }
+}
+
+function proceedToDetails() {
+    if (selectedSeats.length === 0) return;
+
+    // POST selected seats via AJAX, then redirect
+    fetch('/details', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seats: selectedSeats })
+    })
+    .then(r => r.json())
+    .then(() => {
+        window.location.href = '/details';
+    });
+}
+</script>
+{% endblock %}

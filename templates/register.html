@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — RouteRush{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <img src="{{ url_for('static', filename='images/real_bus.png') }}" class="auth-bg-bus-img" alt="Rush Bus">
+
+    <div class="auth-container">
+        <div class="auth-card glass-card">
+            <div class="logo-area">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="RouteRush">
+                <h2>Create Account</h2>
+                <p class="auth-subtitle">Join millions of happy travellers</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="you@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 XXXXX XXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Min 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="margin-top:0.5rem;">Create Account →</button>
+            </form>
+
+            <div class="divider">or</div>
+
+            <p class="auth-link">
+                Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — RouteRush{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="admin-container">
+        <div class="section-header" style="margin-bottom:2rem;">
+            <span class="section-tag">Database Management</span>
+            <h2 class="section-title" style="font-size:1.8rem;">Admin Panel</h2>
+            <p class="section-subtitle">Manage users, buses, bookings, and payments.</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="showPanel('users', this)">👤 Users ({{ users|length }})</button>
+            <button class="admin-tab" onclick="showPanel('buses', this)">🚌 Buses ({{ buses|length }})</button>
+            <button class="admin-tab" onclick="showPanel('bookings', this)">🎫 Bookings ({{ bookings|length }})</button>
+            <button class="admin-tab" onclick="showPanel('payments', this)">💳 Payments ({{ payments|length }})</button>
+        </div>
+
+        <!-- Users Panel -->
+        <div class="admin-panel active" id="panel-users">
+            <div class="glass-card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Full Name</th>
+                            <th>Phone</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td>{{ u.username }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.full_name or '—' }}</td>
+                            <td>{{ u.phone or '—' }}</td>
+                            <td>{{ u.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Buses Panel -->
+        <div class="admin-panel" id="panel-buses">
+            <div class="glass-card" style="overflow-x:auto;">
+                <!-- Add Bus Form -->
+                <div style="margin-bottom:1.5rem; padding-bottom:1.5rem; border-bottom:1px solid var(--clr-glass-border);">
+                    <h3 style="margin-bottom:1rem;">➕ Add New Bus</h3>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:0.75rem;">
+                        <input type="text" id="newBusName" class="form-control" placeholder="Bus Name">
+                        <input type="text" id="newBusNumber" class="form-control" placeholder="Bus Number">
+                        <select id="newBusType" class="form-control">
+                            <option value="AC Sleeper">AC Sleeper</option>
+                            <option value="AC Seater">AC Seater</option>
+                            <option value="Volvo Multi-Axle">Volvo Multi-Axle</option>
+                            <option value="Non-AC Seater">Non-AC Seater</option>
+                        </select>
+                        <input type="text" id="newOperator" class="form-control" placeholder="Operator">
+                        <input type="text" id="newFrom" class="form-control" placeholder="From City">
+                        <input type="text" id="newTo" class="form-control" placeholder="To City">
+                        <input type="text" id="newDep" class="form-control" placeholder="Departure (HH:MM)">
+                        <input type="text" id="newArr" class="form-control" placeholder="Arrival (HH:MM)">
+                        <input type="text" id="newDur" class="form-control" placeholder="Duration">
+                        <input type="number" id="newPrice" class="form-control" placeholder="Price (₹)">
+                        <input type="number" id="newSeats" class="form-control" placeholder="Total Seats" value="45">
+                        <input type="text" id="newAmenities" class="form-control" placeholder="Amenities (comma-sep)">
+                    </div>
+                    <button class="btn btn-primary mt-2" onclick="addBus()">Add Bus</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Number</th>
+                            <th>Type</th>
+                            <th>Route</th>
+                            <th>Time</th>
+                            <th>Price</th>
+                            <th>Seats</th>
+                            <th>Rating</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in buses %}
+                        <tr id="bus-row-{{ b.id }}">
+                            <td>{{ b.id }}</td>
+                            <td>{{ b.bus_name }}</td>
+                            <td>{{ b.bus_number }}</td>
+                            <td>{{ b.bus_type }}</td>
+                            <td>{{ b.from_city }} → {{ b.to_city }}</td>
+                            <td>{{ b.departure_time }}–{{ b.arrival_time }}</td>
+                            <td>₹{{ b.price }}</td>
+                            <td>{{ b.total_seats }}</td>
+                            <td>{{ b.rating }}⭐</td>
+                            <td><button class="btn btn-sm" style="background:var(--clr-danger);color:#fff;padding:0.3rem 0.8rem;" onclick="deleteBus({{ b.id }})">Delete</button></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bookings Panel -->
+        <div class="admin-panel" id="panel-bookings">
+            <div class="glass-card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>User</th>
+                            <th>Bus</th>
+                            <th>Travel Date</th>
+                            <th>Passengers</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Booked At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td style="color:var(--clr-primary-light); font-weight:600;">{{ b.booking_id }}</td>
+                            <td>{{ b.username }}</td>
+                            <td>{{ b.bus_name }}</td>
+                            <td>{{ b.travel_date }}</td>
+                            <td>{{ b.total_passengers }}</td>
+                            <td style="font-weight:600;">₹{{ b.total_amount|int }}</td>
+                            <td><span class="booking-status confirmed">{{ b.status }}</span></td>
+                            <td>{{ b.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payments Panel -->
+        <div class="admin-panel" id="panel-payments">
+            <div class="glass-card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Booking ID</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payments %}
+                        <tr>
+                            <td style="font-family:monospace;">{{ p.transaction_id }}</td>
+                            <td style="color:var(--clr-primary-light);">{{ p.bid }}</td>
+                            <td style="font-weight:600;">₹{{ p.amount|int }}</td>
+                            <td style="text-transform:capitalize;">{{ p.payment_method }}</td>
+                            <td><span style="color:#86efac; font-weight:600;">{{ p.status }}</span></td>
+                            <td>{{ p.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showPanel(name, btn) {
+    document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+
+function addBus() {
+    const data = {
+        bus_name:       document.getElementById('newBusName').value,
+        bus_number:     document.getElementById('newBusNumber').value,
+        bus_type:       document.getElementById('newBusType').value,
+        operator:       document.getElementById('newOperator').value,
+        from_city:      document.getElementById('newFrom').value,
+        to_city:        document.getElementById('newTo').value,
+        departure_time: document.getElementById('newDep').value,
+        arrival_time:   document.getElementById('newArr').value,
+        duration:       document.getElementById('newDur').value,
+        price:          parseInt(document.getElementById('newPrice').value),
+        total_seats:    parseInt(document.getElementById('newSeats').value),
+        amenities:      document.getElementById('newAmenities').value,
+    };
+
+    if (!data.bus_name || !data.from_city || !data.to_city) {
+        alert('Please fill in required fields.');
+        return;
+    }
+
+    fetch('/api/admin/bus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(() => {
+        alert('Bus added successfully!');
+        location.reload();
+    });
+}
+
+function deleteBus(id) {
+    if (!confirm('Are you sure you want to delete this bus?')) return;
+    fetch('/api/admin/bus/' + id, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(() => {
+            document.getElementById('bus-row-' + id).remove();
+        });
+}
+</script>
+{% endblock %}
